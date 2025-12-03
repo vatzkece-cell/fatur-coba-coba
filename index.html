@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Layanan Kesehatan Lengkap</title>
+
+<!-- ====================== STYLE ====================== -->
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #f0f6ff;
+    }
+
+    header {
+        background: #0066cc;
+        color: white;
+        padding: 20px;
+        text-align: center;
+        font-size: 28px;
+        font-weight: bold;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    }
+
+    nav {
+        display: flex;
+        justify-content: center;
+        background: #004d99;
+    }
+
+    nav button {
+        background: none;
+        border: none;
+        padding: 15px 20px;
+        color: white;
+        cursor: pointer;
+        font-size: 16px;
+    }
+
+    nav button:hover {
+        background: #003366;
+    }
+
+    .container {
+        width: 90%;
+        max-width: 900px;
+        margin: 20px auto;
+    }
+
+    .box {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        margin-bottom: 25px;
+        box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        display: none;
+    }
+
+    .box.active {
+        display: block;
+    }
+
+    h2 {
+        color: #004d99;
+    }
+
+    input, textarea, select, button {
+        width: 100%;
+        padding: 12px;
+        margin-top: 12px;
+        font-size: 15px;
+        border-radius: 6px;
+        border: 1px solid #aaa;
+    }
+
+    button {
+        background: #0066cc;
+        color: white;
+        border: none;
+        cursor: pointer;
+        font-weight: bold;
+        transition: 0.2s;
+    }
+
+    button:hover {
+        background: #004d99;
+    }
+
+    .result {
+        margin-top: 10px;
+        font-size: 18px;
+        font-weight: bold;
+        color: #333;
+    }
+</style>
+</head>
+
+<body>
+
+<header>Layanan Kesehatan Lengkap</header>
+
+<!-- ====================== MENU ====================== -->
+<nav>
+    <button onclick="show('bmi')">BMI</button>
+    <button onclick="show('heart')">Detak Jantung</button>
+    <button onclick="show('bp')">Tekanan Darah</button>
+    <button onclick="show('stress')">Stres</button>
+    <button onclick="show('sleep')">Tidur</button>
+    <button onclick="show('gejala')">Cek Gejala</button>
+    <button onclick="show('tips')">Tips</button>
+</nav>
+
+<div class="container">
+
+    <!-- ================= BMI ================= -->
+    <div class="box active" id="bmi">
+        <h2>Cek BMI (Indeks Massa Tubuh)</h2>
+        <input type="number" id="berat" placeholder="Berat Badan (kg)">
+        <input type="number" id="tinggi" placeholder="Tinggi Badan (cm)">
+        <button onclick="cekBMI()">Hitung BMI</button>
+        <p class="result" id="hasilBMI">-</p>
+    </div>
+
+    <!-- ================= Detak Jantung ================= -->
+    <div class="box" id="heart">
+        <h2>Cek Detak Jantung</h2>
+        <input type="number" id="detak" placeholder="Detak jantung per menit (BPM)">
+        <button onclick="cekDetak()">Periksa</button>
+        <p class="result" id="hasilDetak">-</p>
+    </div>
+
+    <!-- ================= Tekanan Darah ================= -->
+    <div class="box" id="bp">
+        <h2>Cek Tekanan Darah</h2>
+        <input type="number" id="sys" placeholder="Sistolik (atas)">
+        <input type="number" id="dia" placeholder="Diastolik (bawah)">
+        <button onclick="cekBP()">Periksa</button>
+        <p class="result" id="hasilBP">-</p>
+    </div>
+
+    <!-- ================= Stres ================= -->
+    <div class="box" id="stress">
+        <h2>Cek Tingkat Stres</h2>
+        <select id="stressLevel">
+            <option value="">Pilih kondisi emosional...</option>
+            <option value="1">Tenang</option>
+            <option value="2">Cemas Ringan</option>
+            <option value="3">Cemas Sedang</option>
+            <option value="4">Stres Tinggi</option>
+        </select>
+        <button onclick="cekStress()">Periksa</button>
+        <p class="result" id="hasilStres">-</p>
+    </div>
+
+    <!-- ================= Tidur ================= -->
+    <div class="box" id="sleep">
+        <h2>Cek Kualitas Tidur</h2>
+        <input type="number" id="jamTidur" placeholder="Berapa jam tidur Anda?">
+        <button onclick="cekTidur()">Periksa</button>
+        <p class="result" id="hasilTidur">-</p>
+    </div>
+
+    <!-- ================= Gejala ================= -->
+    <div class="box" id="gejala">
+        <h2>Cek Gejala Umum</h2>
+        <textarea id="gejalaText" rows="4" placeholder="Tuliskan gejala yang Anda rasakan..."></textarea>
+        <button onclick="cekGejala()">Analisis</button>
+        <p class="result" id="hasilGejala">-</p>
+    </div>
+
+    <!-- ================= Tips ================= -->
+    <div class="box" id="tips">
+        <h2>Tips Kesehatan Harian</h2>
+        <button onclick="getTips()">Dapatkan Tips</button>
+        <p class="result" id="hasilTips">-</p>
+    </div>
+
+</div>
+
+<!-- ====================== SCRIPT ====================== -->
+<script>
+
+// ===== Tampilkan Menu =====
+function show(id) {
+    document.querySelectorAll(".box").forEach(b => b.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+}
+
+// ===== BMI =====
+function cekBMI() {
+    let b = +document.getElementById("berat").value;
+    let t = +document.getElementById("tinggi").value / 100;
+
+    if (!b || !t) return tampil("hasilBMI", "Data belum lengkap.");
+
+    let bmi = (b / (t*t)).toFixed(1);
+    let status =
+        bmi < 18.5 ? "Kurus" :
+        bmi < 25   ? "Normal" :
+        bmi < 30   ? "Gemuk" : "Obesitas";
+
+    tampil("hasilBMI", `${bmi} (${status})`);
+}
+
+// ===== Detak Jantung =====
+function cekDetak() {
+    let bpm = +document.getElementById("detak").value;
+    if (!bpm) return tampil("hasilDetak", "Masukkan BPM.");
+
+    let text =
+        bpm < 60  ? "Rendah (Bradycardia)" :
+        bpm <=100 ? "Normal" : "Tinggi (Tachycardia)";
+
+    tampil("hasilDetak", text);
+}
+
+// ===== Tekanan Darah =====
+function cekBP() {
+    let s = +document.getElementById("sys").value;
+    let d = +document.getElementById("dia").value;
+
+    if (!s || !d) return tampil("hasilBP", "Data tidak lengkap.");
+
+    let status =
+        (s < 90 || d < 60)      ? "Hipotensi" :
+        (s <= 120 && d <= 80)   ? "Normal" :
+        (s <= 139 || d <= 89)   ? "Pra-Hipertensi" :
+                                 "Hipertensi";
+
+    tampil("hasilBP", status);
+}
+
+// ===== Stres =====
+function cekStress() {
+    let v = document.getElementById("stressLevel").value;
+    let text =
+        v == 1 ? "Kondisi stabil & sehat."
+        : v == 2 ? "Cemas ringan. Coba relaksasi."
+        : v == 3 ? "Mulai stres, butuh istirahat."
+        : v == 4 ? "Stres berat! Segera konsultasi." 
+        : "Pilih tingkat stres.";
+
+    tampil("hasilStres", text);
+}
+
+// ===== Tidur =====
+function cekTidur() {
+    let jam = +document.getElementById("jamTidur").value;
+    if (!jam) return tampil("hasilTidur", "Data belum lengkap.");
+
+    let text =
+        jam < 5 ? "Kurang tidur (buruk)." :
+        jam < 7 ? "Cukup, namun kurang ideal." :
+        jam <=9 ? "Tidur sehat." :
+                  "Tidur terlalu lama.";
+
+    tampil("hasilTidur", text);
+}
+
+// ===== Gejala =====
+function cekGejala() {
+    let g = document.getElementById("gejalaText").value.toLowerCase();
+    if (!g.trim()) return tampil("hasilGejala", "Tuliskan gejala Anda.");
+
+    let hasil = "Gejala belum spesifik.";
+
+    if (g.includes("demam")) hasil = "Demam dapat karena infeksi. Istirahat & banyak minum.";
+    if (g.includes("batuk")) hasil = "Batuk umum. Jika > 3 hari, konsultasikan.";
+    if (g.includes("pusing")) hasil = "Pusing dapat karena kurang cairan.";
+    if (g.includes("mual")) hasil = "Mual biasanya terkait pencernaan.";
+
+    tampil("hasilGejala", hasil);
+}
+
+// ===== Tips =====
+function getTips() {
+    let tips = [
+        "Minum air minimal 8 gelas sehari.",
+        "Tidur cukup 7–8 jam.",
+        "Kurangi makanan tinggi gula.",
+        "Berjalan 10–20 menit setiap hari.",
+        "Kelola stres dengan relaksasi.",
+        "Cuci tangan sebelum makan.",
+        "Hindari minuman manis berlebihan."
+    ];
+
+    tampil("hasilTips", tips[Math.floor(Math.random() * tips.length)]);
+}
+
+// ===== Helper =====
+function tampil(id, text) {
+    document.getElementById(id).innerText = text;
+}
+
+</script>
+
+</body>
+</html>
